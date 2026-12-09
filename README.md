@@ -8,22 +8,24 @@
 
 **Key Dependencies:** [NumPy](https://numpy.org/), [OpenCV](https://opencv.org/), [pyserial](https://pyserial.readthedocs.io/)
 
+Camera, buoy-detection and front-seat/back-seat communication software for a BlueFin Sandshark AUV navigating a buoy field in the MIT BWSI AUV Challenge.
+
 ## Table of Contents
 
-- [Project Overview](#project-overview)
+- [Description](#description)
 - [Hardware Architecture](#hardware-architecture)
+- [Wiring](#wiring)
 - [Software Architecture](#software-architecture)
-- [Control Loop](#control-loop)
-- [Setup & Duplication Guide](#setup--duplication-guide)
-- [Demonstration Videos](#demonstration-videos)
 - [Dependencies](#dependencies)
-- [File Structure](#file-structure)
-- [References](#references)
+- [Setup & Duplication Guide](#setup--duplication-guide)
+- [Usage](#usage)
+- [Demonstration Videos](#demonstration-videos)
 - [Authors and Contributors](#authors-and-contributors)
-- [License](#license)
 - [Acknowledgements](#acknowledgements)
+- [References](#references)
+- [License](#license)
 
-## Project Overview
+## Description
 The **Sinkers** project was developed for the MIT Lincoln Labs **Beaver Works Summer Institute** (BWSI) Autonomous Underwater Vehicle Challenge.  In this competition teams design, build and program a BlueFin Sandshark AUV to navigate a buoy field course.  This repository contains the flight‑software, sensor drivers, control logic, mission automation and test protocols used by the team’s AUV. For additional context and media, see this project page [https://www.aidanrc.com/mit-bwsi-auv-challenge
 ](https://www.aidanrc.com/mit-bwsi-auv-challenge)
 
@@ -36,6 +38,8 @@ This AUV uses a modular architecture with the following major subsystems:
 | **Sensors**      | IMU for orientation, depth/pressure sensor, optional sonar/pinger, and cameras for vision | I²C/SPI/CSI/USB         |
 | **Compute**      | Embedded computer (e.g., Raspberry Pi 4B+) running Python and C++ control software | GPIO, I²C, SPI          |
 | **Power**        | 12 V battery with 5 V logic regulator; common ground and waterproof connectors | Power distribution      |
+
+## Wiring
 
 ### Pinout Summary
 The original BlueFin Sandshark hardware uses the following pin mappings.  If you modify the wiring or use a different board, update these accordingly.
@@ -57,7 +61,22 @@ The code is written primarily in Python 3.x and depends on `numpy`, `opencv‑py
 - **Sandshark_Interface.py** – TCP server/client providing command and telemetry exchange between the ‘front seat’ (payload computer) and ‘back seat’ (navigation computer).  It handles socket communications and message queuing.
 - **cam_util.py**, **camera_util.py**, **pool_cam_util.py** – helper functions for pixel‑to‑angle conversions and buoy detection.
 
-## Control Loop
+### Data Flow
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
+flowchart LR
+    CAM["Pi camera / BWSI_Sensor"] -->|frames| IMG["Image_Processor.py<br/>(cam_util.detect_buoys)"]
+    IMG -->|"buoy angles"| BACK["BWSI_BackSeat.py"]
+    BACK <-->|"state & commands"| CTRL["AUV_Controller.py"]
+    BACK -->|"NMEA commands over TCP<br/>(BluefinMessages)"| IFACE["Sandshark_Interface.py"]
+    IFACE -->|TCP| FRONT["BWSI_FrontSeat.py"]
+    FRONT -->|"rudder & RPM"| VEH["BWSI_Sandshark.py"]
+    FRONT -->|"NMEA telemetry"| BACK
+    BACK -->|logs| REC["MissionReconstruction.py"]
+```
+
+### Control Loop
 The overall control loop for an autonomous mission follows this logic:
 ```python
 initialize all modules (hardware, sensors, control)
@@ -74,6 +93,50 @@ shutdown safe
 ```
 
 Although the core loop remains, this repository only implements the camera and communication utilities.  The full autonomy and control algorithms reside in the main Sinkers repository.
+
+### File Structure
+
+<details>
+<summary>Show file structure</summary>
+
+```text
+Sinkers/
+├── Sinkers-20210729T213704Z-001/
+├── data/
+├── labs/
+│   ├── cam_util_old.py
+│   └── controller_private.py
+├── pynmea2/
+├── real/
+│   └── frames/
+├── AUV_Controller.py
+├── BWSI_BackSeat.py
+├── BWSI_BuoyField.py
+├── BWSI_FrontSeat.py
+├── BWSI_Sandshark.py
+├── BWSI_Sensor.py
+├── BluefinMessages.py
+├── Image_Processor.py
+├── MissionReconstruction.py
+├── Sandshark_Interface.py
+├── cam_util.py
+├── camera_util.py
+├── data_plotting.py
+├── pool_cam_util.py
+└── README.md
+```
+
+</details>
+
+## Dependencies
+
+- [Python 3.x](https://www.python.org/)
+- [NumPy](https://numpy.org/)
+- [OpenCV (`opencv-python`)](https://pypi.org/project/opencv-python/)
+- [pyserial](https://pyserial.readthedocs.io/)
+- `python3-gpiozero` (Raspberry Pi GPIO)
+- [`pynmea2`](pynmea2/) (vendored copy)
+- Various sensor libraries
 
 ## Setup & Duplication Guide
 1. **Clone this repo:**
@@ -114,6 +177,42 @@ Although the core loop remains, this repository only implements the camera and c
 
    Use `MissionReconstruction.py` and Jupyter notebooks to reconstruct missions, plot trajectories and evaluate performance.  See the `analysis/` folder for examples.
 
+## Usage
+
+Start the front seat first, then the back seat, in separate terminals.
+
+### `BWSI_FrontSeat.py` — vehicle simulator and TCP server
+
+```bash
+python3 BWSI_FrontSeat.py [PORT]
+```
+
+| Argument | Default | Description |
+|---|---|---|
+| `PORT` | `8042` | TCP port the `SandsharkServer` listens on |
+
+### `BWSI_BackSeat.py` — buoy detection and autonomy client
+
+```bash
+python3 BWSI_BackSeat.py [HOST] [PORT]
+```
+
+| Argument | Default | Description |
+|---|---|---|
+| `HOST` | `localhost` | Front-seat host to connect to |
+| `PORT` | `8042` | Front-seat TCP port |
+
+**Examples:**
+
+```bash
+# Simulated run on one machine
+python3 BWSI_FrontSeat.py
+python3 BWSI_BackSeat.py
+
+# Back seat connecting to a front seat on another computer and port
+python3 BWSI_BackSeat.py 192.168.1.20 9000
+```
+
 ## Demonstration Videos
 Below are test runs from our AUV challenge playlist.  Each thumbnail links to the corresponding YouTube video:
 
@@ -122,50 +221,6 @@ Below are test runs from our AUV challenge playlist.  Each thumbnail links to th
 | **Test Run #2** | [![Run 2](https://img.youtube.com/vi/rft1sYsLbGc/0.jpg)](https://www.youtube.com/watch?v=rft1sYsLbGc) | Early trial navigating buoys  |
 | **Test Run #3** | [![Run 3](https://img.youtube.com/vi/z71xyqpF_E0/0.jpg)](https://www.youtube.com/watch?v=z71xyqpF_E0) | Improved run with slower speedview |
 | **Test Run Fail** | [![Fail](https://img.youtube.com/vi/G_wWVP8iRcc/0.jpg)](https://www.youtube.com/watch?v=G_wWVP8iRcc) | Failure mode demonstration |
-
-## Dependencies
-
-- [Python 3.x](https://www.python.org/)
-- [NumPy](https://numpy.org/)
-- [OpenCV (`opencv-python`)](https://pypi.org/project/opencv-python/)
-- [pyserial](https://pyserial.readthedocs.io/)
-- `python3-gpiozero` (Raspberry Pi GPIO)
-- [`pynmea2`](pynmea2/) (vendored copy)
-- Various sensor libraries
-
-## File Structure
-
-```text
-Sinkers/
-├── Sinkers-20210729T213704Z-001/
-├── data/
-├── labs/
-│   ├── cam_util_old.py
-│   └── controller_private.py
-├── pynmea2/
-├── real/
-│   └── frames/
-├── AUV_Controller.py
-├── BWSI_BackSeat.py
-├── BWSI_BuoyField.py
-├── BWSI_FrontSeat.py
-├── BWSI_Sandshark.py
-├── BWSI_Sensor.py
-├── BluefinMessages.py
-├── Image_Processor.py
-├── MissionReconstruction.py
-├── Sandshark_Interface.py
-├── cam_util.py
-├── camera_util.py
-├── data_plotting.py
-├── pool_cam_util.py
-└── README.md
-```
-
-## References
-
-- [MIT BWSI AUV Challenge project page](https://www.aidanrc.com/mit-bwsi-auv-challenge)
-- [Team upstream repository — 22BobbyW/Sinkers](https://github.com/22BobbyW/Sinkers)
 
 ## Authors and Contributors
 
@@ -176,10 +231,15 @@ Sinkers/
 
 Together, the team coded an autonomous underwater vehicle to navigate a buoy field course for the AUV Challenge course at MIT Beaver Works Summer Institute.
 
-## License
-This project is released under the **MIT License**
-
 ## Acknowledgements
 Thanks to the MIT BWSI instructors and mentors (especially Madeleine Miller and Joseph Edwards), BWSI director Joel Grimm, and our awesome TA Joseph Ntaimo, and to our teammates Aidan Carrier, Bobby Wang, Naomi Naranjo, and Matthew Weng for their contributions.
+
+## References
+
+- [MIT BWSI AUV Challenge project page](https://www.aidanrc.com/mit-bwsi-auv-challenge)
+- [Team upstream repository — 22BobbyW/Sinkers](https://github.com/22BobbyW/Sinkers)
+
+## License
+This project is released under the **MIT License**
 
 ---
