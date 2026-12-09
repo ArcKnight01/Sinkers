@@ -31,23 +31,27 @@ In the BWSI AUV Challenge, teams design, build and program a BlueFin Sandshark A
 
 ### Hardware Architecture
 
-The AUV uses a modular architecture:
+This AUV uses a modular architecture with the following major subsystems:
 
-- **Hull/Buoyancy:** pressure-rated cylinder with sealed through-hull wiring and a main battery pack (physical structure).
-- **Propulsion & Steering:** thrusters for forward/reverse and vertical motion, and rudders for yaw control (PWM thruster drivers).
-- **Sensors:** IMU for orientation, depth/pressure sensor, optional sonar/pinger, and cameras for vision (I²C/SPI/CSI/USB).
-- **Compute:** embedded computer (e.g., Raspberry Pi 4B+) running Python and C++ control software (GPIO, I²C, SPI).
-- **Power:** 12 V battery with 5 V logic regulator; common ground and waterproof connectors (power distribution).
+| Subsystem | Description | Interface/Notes |
+|---|---|---|
+| **Hull/Buoyancy** | Pressure-rated cylinder with sealed through-hull wiring and a main battery pack | Physical structure |
+| **Propulsion & Steering** | Thrusters for forward/reverse and vertical motion; rudders for yaw control | PWM thruster drivers |
+| **Sensors** | IMU for orientation, depth/pressure sensor, optional sonar/pinger, and cameras for vision | I²C/SPI/CSI/USB |
+| **Compute** | Embedded computer (e.g., Raspberry Pi 4B+) running Python and C++ control software | GPIO, I²C, SPI |
+| **Power** | 12 V battery with 5 V logic regulator; common ground and waterproof connectors | Power distribution |
 
 ### Pinout Summary
 
 The original BlueFin Sandshark hardware uses the following pin mappings. If you modify the wiring or use a different board, update these accordingly.
 
-- **Thrusters:** GPIO 12, GPIO 13, GPIO 18, GPIO 19 — PWM channels for left, right and vertical thrusters.
-- **IMU (I²C):** SDA → GPIO 2; SCL → GPIO 3 — 9-DOF orientation sensor.
-- **Depth sensor:** SPI/I²C bus (config-dependent) — pressure sensor for depth.
-- **Cameras:** CSI or USB ports — Pi camera module.
-- **Safety switches:** additional GPIO lines — battery cutoff and kill-switch (verify wiring).
+| Device/Signal | Pin(s) | Notes |
+|---|---|---|
+| **Thrusters** | GPIO 12, GPIO 13, GPIO 18, GPIO 19 | PWM channels for left, right and vertical thrusters |
+| **IMU (I²C)** | SDA → GPIO 2; SCL → GPIO 3 | 9-DOF orientation sensor |
+| **Depth sensor** | SPI/I²C bus (config-dependent) | Pressure sensor for depth |
+| **Cameras** | CSI or USB ports | Pi camera module |
+| **Safety switches** | Additional GPIO lines | Battery cutoff and kill-switch (verify wiring) |
 
 ### Control Loop
 
@@ -99,7 +103,7 @@ python3 scripts/check_depth_sensor.py
 
 ## Usage
 
-Run a mission with a configuration file ([source](https://github.com/ArcKnight01/Sinkers/blob/HEAD/README.md#L115-L120)):
+Run a mission with a configuration file:
 
 ```bash
 python3 main.py --mode autonomous --config configs/mission1.yaml
@@ -111,11 +115,13 @@ To analyze results, use `MissionReconstruction.py` and Jupyter notebooks to reco
 
 ### Demonstration Videos
 
-Test runs from the AUV challenge playlist:
+Test runs from the AUV challenge playlist. Each thumbnail links to the corresponding YouTube video:
 
-- **Test Run #2** — early trial navigating buoys: [![Run 2](https://img.youtube.com/vi/rft1sYsLbGc/0.jpg)](https://www.youtube.com/watch?v=rft1sYsLbGc)
-- **Test Run #3** — improved run with slower speed: [![Run 3](https://img.youtube.com/vi/z71xyqpF_E0/0.jpg)](https://www.youtube.com/watch?v=z71xyqpF_E0)
-- **Test Run Fail** — failure mode demonstration: [![Fail](https://img.youtube.com/vi/G_wWVP8iRcc/0.jpg)](https://www.youtube.com/watch?v=G_wWVP8iRcc)
+| Run | Embedded Video | Summary |
+|---|---|---|
+| **Test Run #2** | [![Run 2](https://img.youtube.com/vi/rft1sYsLbGc/0.jpg)](https://www.youtube.com/watch?v=rft1sYsLbGc) | Early trial navigating buoys |
+| **Test Run #3** | [![Run 3](https://img.youtube.com/vi/z71xyqpF_E0/0.jpg)](https://www.youtube.com/watch?v=z71xyqpF_E0) | Improved run with slower speed |
+| **Test Run Fail** | [![Fail](https://img.youtube.com/vi/G_wWVP8iRcc/0.jpg)](https://www.youtube.com/watch?v=G_wWVP8iRcc) | Failure mode demonstration |
 
 ## Dependencies
 
@@ -185,4 +191,5 @@ This project is released under the MIT License. No `LICENSE` file is present in 
 
 ## Notes
 
+- The README from before the coding-standards reformat is kept as [`README_OLD.md`](README_OLD.md).
 - `scripts/`, `configs/`, `analysis/` and `main.py` referenced in Installation/Usage are not present in this repository; they may live in the main team repository.
