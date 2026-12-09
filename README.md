@@ -6,7 +6,7 @@
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
 </p>
 
-Flight software, camera processing and front-seat/back-seat communication for a BlueFin Sandshark AUV navigating a buoy field. Developed for the MIT Lincoln Laboratory **Beaver Works Summer Institute** (BWSI) Autonomous Underwater Vehicle Challenge.
+Flight software, camera processing and front-seat/back-seat communication for a BlueFin Sandshark AUV navigating a buoy field, developed for the MIT Lincoln Laboratory **Beaver Works Summer Institute** (BWSI) Autonomous Underwater Vehicle Challenge.
 
 **Key Dependencies:** [NumPy](https://numpy.org/), [OpenCV](https://opencv.org/), [pyserial](https://pyserial.readthedocs.io/)
 
@@ -14,22 +14,24 @@ Flight software, camera processing and front-seat/back-seat communication for a 
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Installation](#installation)
-- [Usage](#usage)
+- [Project Overview](#project-overview)
+- [Hardware Architecture](#hardware-architecture)
+- [Software Architecture](#software-architecture)
+- [Control Loop](#control-loop)
+- [Setup & Duplication Guide](#setup--duplication-guide)
+- [Demonstration Videos](#demonstration-videos)
 - [Dependencies](#dependencies)
 - [File Structure](#file-structure)
-- [Key Files](#key-files)
 - [References](#references)
 - [Authors and Contributors](#authors-and-contributors)
 - [License](#license)
 - [Notes](#notes)
 
-## Overview
+## Project Overview
 
-In the BWSI AUV Challenge, teams design, build and program a BlueFin Sandshark AUV to navigate a buoy field course. This repository contains the flight software, sensor drivers, control logic, mission automation and test protocols used by the team's AUV.
+The **Sinkers** project was developed for the MIT Lincoln Labs **Beaver Works Summer Institute** (BWSI) Autonomous Underwater Vehicle Challenge. In this competition teams design, build and program a BlueFin Sandshark AUV to navigate a buoy field course. This repository contains the flight software, sensor drivers, control logic, mission automation and test protocols used by the team's AUV. For additional context and media, see the [project page](https://www.aidanrc.com/mit-bwsi-auv-challenge).
 
-### Hardware Architecture
+## Hardware Architecture
 
 This AUV uses a modular architecture with the following major subsystems:
 
@@ -53,9 +55,18 @@ The original BlueFin Sandshark hardware uses the following pin mappings. If you 
 | **Cameras** | CSI or USB ports | Pi camera module |
 | **Safety switches** | Additional GPIO lines | Battery cutoff and kill-switch (verify wiring) |
 
-### Control Loop
+## Software Architecture
 
-The overall control loop for an autonomous mission:
+The code is written primarily in Python 3.x and depends on `numpy`, `opencv-python` and various sensor libraries. The repository contains camera processing utilities and a network interface for the BlueFin Sandshark front- and back-seat computers. Key modules:
+
+- [`Image_Processor.py`](Image_Processor.py) – captures images from the Pi camera or simulation and detects buoys.
+- [`MissionReconstruction.py`](MissionReconstruction.py) – reconstructs mission logs for analysis.
+- [`Sandshark_Interface.py`](Sandshark_Interface.py) – TCP server/client providing command and telemetry exchange between the "front seat" (payload computer) and "back seat" (navigation computer). It handles socket communications and message queuing.
+- [`cam_util.py`](cam_util.py), [`camera_util.py`](camera_util.py), [`pool_cam_util.py`](pool_cam_util.py) – helper functions for pixel-to-angle conversions and buoy detection.
+
+## Control Loop
+
+The overall control loop for an autonomous mission follows this logic:
 
 ```python
 initialize all modules (hardware, sensors, control)
@@ -73,49 +84,51 @@ shutdown safe
 
 Although the core loop remains, this repository only implements the camera and communication utilities. The full autonomy and control algorithms reside in the main Sinkers repository.
 
-## Installation
+## Setup & Duplication Guide
 
-### Clone Repository
+1. **Clone this repo:**
 
-```bash
-git clone https://github.com/ArcKnight01/Sinkers.git
-cd Sinkers
-```
+   ```bash
+   git clone https://github.com/ArcKnight01/Sinkers.git
+   cd Sinkers
+   ```
 
-Team upstream: [22BobbyW/Sinkers](https://github.com/22BobbyW/Sinkers).
+   Team upstream: [22BobbyW/Sinkers](https://github.com/22BobbyW/Sinkers).
 
-### Install Dependencies
+2. **Install dependencies:**
 
-```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install python3-pip python3-gpiozero python3-opencv
-pip3 install numpy opencv-python pyserial
-```
+   ```bash
+   sudo apt update && sudo apt upgrade -y
+   sudo apt install python3-pip python3-gpiozero python3-opencv
+   pip3 install numpy opencv-python pyserial
+   ```
 
-### Calibrate Sensors
+3. **Calibrate sensors:**
 
-Run the calibration scripts (if available) to zero your IMU and depth sensor:
+   Run the calibration scripts (if available) to zero your IMU and depth sensor:
 
-```bash
-python3 scripts/calibrate_imu.py
-python3 scripts/check_depth_sensor.py
-```
+   ```bash
+   python3 scripts/calibrate_imu.py
+   python3 scripts/check_depth_sensor.py
+   ```
 
-## Usage
+4. **Run a mission:**
 
-Run a mission with a configuration file:
+   Execute the main program with a configuration file:
 
-```bash
-python3 main.py --mode autonomous --config configs/mission1.yaml
-```
+   ```bash
+   python3 main.py --mode autonomous --config configs/mission1.yaml
+   ```
 
-Use `--mode manual` for tele-operation. Logs are saved under `logs/YYYY_MM_DD_HHMMSS/` for post-run analysis.
+   Use `--mode manual` for tele-operation. Logs are saved under `logs/YYYY_MM_DD_HHMMSS/` for post-run analysis.
 
-To analyze results, use `MissionReconstruction.py` and Jupyter notebooks to reconstruct missions, plot trajectories and evaluate performance. See the `analysis/` folder for examples.
+5. **Analyze results:**
 
-### Demonstration Videos
+   Use `MissionReconstruction.py` and Jupyter notebooks to reconstruct missions, plot trajectories and evaluate performance. See the `analysis/` folder for examples.
 
-Test runs from the AUV challenge playlist. Each thumbnail links to the corresponding YouTube video:
+## Demonstration Videos
+
+Below are test runs from our AUV challenge playlist. Each thumbnail links to the corresponding YouTube video:
 
 | Run | Embedded Video | Summary |
 |---|---|---|
@@ -162,13 +175,6 @@ Sinkers/
 └── README.md
 ```
 
-## Key Files
-
-- [`Image_Processor.py`](Image_Processor.py): Captures images from the Pi camera or simulation and detects buoys.
-- [`MissionReconstruction.py`](MissionReconstruction.py): Reconstructs mission logs for analysis.
-- [`Sandshark_Interface.py`](Sandshark_Interface.py): TCP server/client for command and telemetry exchange between the front-seat (payload) and back-seat (navigation) computers; handles socket communication and message queuing.
-- [`cam_util.py`](cam_util.py), [`camera_util.py`](camera_util.py), [`pool_cam_util.py`](pool_cam_util.py): Helpers for pixel-to-angle conversion and buoy detection.
-
 ## References
 
 - [MIT BWSI AUV Challenge project page](https://www.aidanrc.com/mit-bwsi-auv-challenge)
@@ -183,13 +189,13 @@ Sinkers/
 
 Together, the team coded an autonomous underwater vehicle to navigate a buoy field course for the AUV Challenge course at MIT Beaver Works Summer Institute.
 
-**Acknowledgements:** thanks to the MIT BWSI instructors and mentors (especially Madeleine Miller and Joseph Edwards), BWSI director Joel Grimm, and TA Joseph Ntaimo.
+**Acknowledgements:** thanks to the MIT BWSI instructors and mentors (especially Madeleine Miller and Joseph Edwards), BWSI director Joel Grimm, our awesome TA Joseph Ntaimo, and our teammates for their contributions.
 
 ## License
 
-This project is released under the MIT License. No `LICENSE` file is present in the repository.
+This project is released under the **MIT License**. No `LICENSE` file is present in the repository.
 
 ## Notes
 
 - The README from before the coding-standards reformat is kept as [`README_OLD.md`](README_OLD.md).
-- `scripts/`, `configs/`, `analysis/` and `main.py` referenced in Installation/Usage are not present in this repository; they may live in the main team repository.
+- `scripts/`, `configs/`, `analysis/` and `main.py` referenced in the Setup guide are not present in this repository; they may live in the main team repository.
