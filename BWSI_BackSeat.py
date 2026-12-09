@@ -73,7 +73,6 @@ class BackSeat():
             ### These flags are for the test code. Remove them after the initial test!
             engine_started = False
             turned = False
-            
             while True:
                 now = datetime.datetime.utcnow().timestamp()
                 delta_time = (now-self.__current_time) * self.__warp
