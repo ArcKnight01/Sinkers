@@ -22,7 +22,6 @@
 - [Authors and Contributors](#authors-and-contributors)
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
-- [Notes](#notes)
 
 ## Project Overview
 The **Sinkers** project was developed for the MIT Lincoln Labs **Beaver Works Summer Institute** (BWSI) Autonomous Underwater Vehicle Challenge.  In this competition teams design, build and program a BlueFin Sandshark AUV to navigate a buoy field course.  This repository contains the flight‑software, sensor drivers, control logic, mission automation and test protocols used by the team’s AUV. For additional context and media, see this project page [https://www.aidanrc.com/mit-bwsi-auv-challenge
@@ -184,8 +183,3 @@ This project is released under the **MIT License**
 Thanks to the MIT BWSI instructors and mentors (especially Madeleine Miller and Joseph Edwards), BWSI director Joel Grimm, and our awesome TA Joseph Ntaimo, and to our teammates Aidan Carrier, Bobby Wang, Naomi Naranjo, and Matthew Weng for their contributions.
 
 ---
-
-## Notes
-
-- The README from before the coding-standards reformat is kept as [`README_OLD.md`](README_OLD.md).
-- `scripts/`, `configs/`, `analysis/` and `main.py` referenced in the Setup guide are not present in this repository; they may live in the main team repository.
