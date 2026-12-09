@@ -186,3 +186,4 @@ This project is released under the MIT License. No `LICENSE` file is present in 
 ## Notes
 
 - `scripts/`, `configs/`, `analysis/` and `main.py` referenced in Installation/Usage are not present in this repository; they may live in the main team repository.
+- Branch [`local-testing-2021`](https://github.com/ArcKnight01/Sinkers/tree/local-testing-2021) holds 2021 local testing edits (`cam_util.py` returns centers and runs the camera test plot on import; new `labs/cam_util_old.py`, `labs/controller_private.py`). **Needs review**: merge into `main` or discard.
